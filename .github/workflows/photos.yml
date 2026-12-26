@@ -1,4 +1,4 @@
-# One-time task: updates the intro at the top of the home page.
+# One-time task: lines up the profile photo with the name and makes a light copy of the photo.
 name: Site update
 on:
   push:
@@ -11,26 +11,48 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Update the text
+      - run: pip install --quiet --break-system-packages pillow
+      - name: Update the photo
         shell: python
         run: |
+          import io, os, re
+          from PIL import Image, ImageCms, ImageOps
+          src = "IMG_3916 (1).JPG"
+          im = Image.open(src)
+          print("original:", im.size, os.path.getsize(src), "bytes, GPS data:", bool(im.getexif().get_ifd(0x8825)))
+          icc = im.info.get("icc_profile")
+          im = ImageOps.exif_transpose(im).convert("RGB")
+          if icc:
+              im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), ImageCms.createProfile("sRGB"))
+          im.thumbnail((1000, 1500), Image.LANCZOS)
+          out = Image.new("RGB", im.size)
+          out.paste(im)
+          out.save("profile.jpg", quality=88, progressive=True)
+          print("copy:", out.size, os.path.getsize("profile.jpg"), "bytes")
+
           t = open("index.html", encoding="utf-8").read()
-          role = 'PhD candidate in Information and Communications Engineering, Hankuk University of Foreign Studies, South Korea</p>\n'
-          for a, b in [
-              (role, role + '<p style="color:#d3def5;margin:-12px 0 22px">M.Sc. (DUET) and B.Sc. (PUST) in Computer Science and Engineering, Bangladesh</p>\n'),
-              ("I use artificial intelligence to make 5G and 6G networks faster, more reliable and more secure. I also build IoT systems and medical AI models for real problems.",
-               "I design deep reinforcement learning and federated learning methods for 6G networks, with a focus on edge computing, massive device access and network security. My published work has been cited more than 1,600 times."),
-              (" I hold an M.Sc. from DUET and a B.Sc. from PUST, both in Computer Science and Engineering.", ""),
-          ]:
-              assert t.count(a) == 1, a
-              t = t.replace(a, b)
+          tag = f'<img src="profile.jpg" width="{out.width}" height="{out.height}" alt="Portrait of Md. Monirul Islam">'
+          t, n = re.subn(r'<img [^>]*alt="Portrait of Md\. Monirul Islam"[^>]*>', tag, t)
+          assert n == 1, n
+          assert t.count('href="style.css"') == 1
+          t = t.replace('href="style.css"', 'href="style.css?v=2"')
           open("index.html", "w", encoding="utf-8").write(t)
+
+          s = open("style.css", encoding="utf-8").read()
+          for a, b in [
+              ("gap:56px;align-items:end;padding-top:28px}", "gap:56px;align-items:start;padding-top:28px}"),
+              (".intro>div{padding-bottom:60px;align-self:center}.intro img{display:block;width:100%;height:auto}", ".intro>div{padding-bottom:48px}.intro img{display:block;width:100%;height:auto;margin:6px 0 48px}"),
+          ]:
+              assert s.count(a) == 1, a
+              s = s.replace(a, b)
+          open("style.css", "w", encoding="utf-8").write(s)
       - name: Save and rebuild the site
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Update intro and degrees"
+          git add -A
+          git commit -m "Line up the profile photo with the name"
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
