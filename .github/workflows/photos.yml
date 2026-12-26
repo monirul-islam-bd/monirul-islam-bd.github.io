@@ -1,4 +1,4 @@
-# One-time task: updates the About and Research text on the home page.
+# One-time task: updates the intro at the top of the home page.
 name: Site update
 on:
   push:
@@ -14,23 +14,13 @@ jobs:
       - name: Update the text
         shell: python
         run: |
-          import re
           t = open("index.html", encoding="utf-8").read()
-          t, n = re.subn(r'<p style="margin-bottom:28px"><b>Keywords:</b>.*?</p>\n', '', t)
-          assert n == 1
+          role = 'PhD candidate in Information and Communications Engineering, Hankuk University of Foreign Studies, South Korea</p>\n'
           for a, b in [
-              ("My current research has three parts: measuring and improving 6G performance, predicting when a moving user will switch cells, and detecting attacks in 5G traffic.",
-               "My current research uses deep reinforcement learning and federated learning to manage resources in 6G networks, such as task offloading for edge IoT devices and random access when many devices connect at once. I also work on intrusion detection for 5G networks with explainable AI."),
-              ("My earlier research put sensors in fish ponds and in polluted city air, and trained deep learning models to read medical images.",
-               "My earlier research used IoT sensors and machine learning to monitor fish ponds and air quality, and deep learning to classify medical images."),
-              ("Evaluating and optimizing 6G performance against the IMT-2030 KPIs, and predicting mobility and handover with federated learning.",
-               "Deep reinforcement learning for task offloading and random access, and evaluation of 6G performance against the IMT-2030 KPIs."),
-              ("Machine learning that detects intrusions in 5G traffic, and learning methods that keep user data private.",
-               "Intrusion detection for 5G and IoT traffic, using feature selection, deep learning and explainable AI."),
-              ("Sensor systems and machine learning for pond water quality, fish survival and air pollution in Bangladesh.",
-               "Federated learning for edge IoT devices, and sensor systems that monitor pond water, fish survival and air quality."),
-              ("Deep learning for brain tumors, oral lesions, leukemia and chest X-rays, and for Bangladeshi sign language.",
-               "Deep learning to classify brain tumors, oral lesions, leukemia and chest X-rays, and to recognize Bangladeshi sign language."),
+              (role, role + '<p style="color:#d3def5;margin:-12px 0 22px">M.Sc. (DUET) and B.Sc. (PUST) in Computer Science and Engineering, Bangladesh</p>\n'),
+              ("I use artificial intelligence to make 5G and 6G networks faster, more reliable and more secure. I also build IoT systems and medical AI models for real problems.",
+               "I design deep reinforcement learning and federated learning methods for 6G networks, with a focus on edge computing, massive device access and network security. My published work has been cited more than 1,600 times."),
+              (" I hold an M.Sc. from DUET and a B.Sc. from PUST, both in Computer Science and Engineering.", ""),
           ]:
               assert t.count(a) == 1, a
               t = t.replace(a, b)
@@ -41,6 +31,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Update research summary"
+          git commit -am "Update intro and degrees"
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
