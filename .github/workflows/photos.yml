@@ -1,4 +1,4 @@
-# One-time task: adds a line of research keywords to the home page.
+# One-time task: updates the About and Research text on the home page.
 name: Site update
 on:
   push:
@@ -11,14 +11,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Add the keywords
+      - name: Update the text
         shell: python
         run: |
+          import re
           t = open("index.html", encoding="utf-8").read()
-          old = '<h2>Research</h2>\n'
-          assert t.count(old) == 1
-          words = "Deep reinforcement learning · Federated learning · 6G networks · Edge IoT task offloading · mMTC random access · 5G intrusion detection · Explainable AI"
-          t = t.replace(old, old + f'<p style="margin-bottom:28px"><b>Keywords:</b> {words}</p>\n')
+          t, n = re.subn(r'<p style="margin-bottom:28px"><b>Keywords:</b>.*?</p>\n', '', t)
+          assert n == 1
+          for a, b in [
+              ("My current research has three parts: measuring and improving 6G performance, predicting when a moving user will switch cells, and detecting attacks in 5G traffic.",
+               "My current research uses deep reinforcement learning and federated learning to manage resources in 6G networks, such as task offloading for edge IoT devices and random access when many devices connect at once. I also work on intrusion detection for 5G networks with explainable AI."),
+              ("My earlier research put sensors in fish ponds and in polluted city air, and trained deep learning models to read medical images.",
+               "My earlier research used IoT sensors and machine learning to monitor fish ponds and air quality, and deep learning to classify medical images."),
+              ("Evaluating and optimizing 6G performance against the IMT-2030 KPIs, and predicting mobility and handover with federated learning.",
+               "Deep reinforcement learning for task offloading and random access, and evaluation of 6G performance against the IMT-2030 KPIs."),
+              ("Machine learning that detects intrusions in 5G traffic, and learning methods that keep user data private.",
+               "Intrusion detection for 5G and IoT traffic, using feature selection, deep learning and explainable AI."),
+              ("Sensor systems and machine learning for pond water quality, fish survival and air pollution in Bangladesh.",
+               "Federated learning for edge IoT devices, and sensor systems that monitor pond water, fish survival and air quality."),
+              ("Deep learning for brain tumors, oral lesions, leukemia and chest X-rays, and for Bangladeshi sign language.",
+               "Deep learning to classify brain tumors, oral lesions, leukemia and chest X-rays, and to recognize Bangladeshi sign language."),
+          ]:
+              assert t.count(a) == 1, a
+              t = t.replace(a, b)
           open("index.html", "w", encoding="utf-8").write(t)
       - name: Save and rebuild the site
         env:
@@ -26,6 +41,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Add research keywords"
+          git commit -am "Update research summary"
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
