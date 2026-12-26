@@ -18,8 +18,8 @@ section{padding-block:clamp(40px,6vw,68px)}section+section{border-top:1px solid 
 /* home */
 .hero{position:relative;overflow:hidden}.hero .wrap{position:relative}
 .waves{position:absolute;right:-260px;bottom:-330px;width:900px;height:900px;fill:none;stroke:#6f9be6;stroke-width:2;opacity:.45}
-.intro{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:end;padding-top:28px}
-.intro>div{padding-bottom:60px;align-self:center}.intro img{display:block;width:100%;height:auto}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start;padding-top:28px}
+.intro>div{padding-bottom:48px}.intro img{display:block;width:100%;height:auto;margin:6px 0 48px}
 .intro .role{font-size:20px;color:#d3def5;margin:16px 0 22px}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #9db8ea;border-radius:4px;text-decoration:none;font-weight:600}
