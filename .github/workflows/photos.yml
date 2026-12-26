@@ -1,0 +1,42 @@
+# One-time task: copies the photos from the old Google Site into this repository.
+name: Copy photos from the old site
+on:
+  push:
+    paths: [.github/workflows/photos.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the photos
+        run: |
+          get() {
+            curl -fsSL --retry 3 -o "$1" "https://sites.google.com/sitesv-images-rt/$2=w1280"
+            file "$1" | tee /dev/stderr | grep -q "image data"
+          }
+          get photo.jpg APXyLQcKHg2M9rQ0U_F48gP0hbHnyOo89XGwPyzL9m-KvKe-E8yVbQB6L8heK6ToTlwtCjV_Zi_LHoxbw42pYUkfU5syRbOVrnGuVHSZvxSq64fXD7BSJ5Jfi3bMlokZVfSGpQDxv_-7ZCz8Oylwxh6lY9kXlGMxYHLekgv9_AB2sW5gA_lmnmk5Pj08-KA7UBvCn1lLzpZRaI1enjiL1HI0DAARDDFVouGSIrag7uKB9lo
+          get gallery-top-2-percent.jpg APXyLQfbLzmzkptNWbqKUBc2UR3IaMpGBNnYXPw3YGTso5Wbk7NZhibQHhcH3n4dFwUqTSyVu3zj4EZCzKbrQ4JMFp6dKQ10WyPPwEKwMf5RdEJ9VcGPr3yKJKHrSCrIyxrWVBAqe-MTWGRZ1055GwhC8yZYzMoEikkZpcnXrzgfK_OJ97HpRW3Ms7wz-_BLOReirYLJSeRA-SIOtPVRdjbUxhOuoooHowbj_KRDissPEvA
+          get gallery-uttara-award.jpg APXyLQfn5XYa3n1LTvupomaMNyZHmnK8UpOSez0tCnpI0UrHzt6cLiCY9baKoYndzi49V6focWJ57ws49ck3igg4_z65tSPACNP-9gfO2xdiXVqWH8wSBXG-MDYjCVtfEY3s7DNz1y011-aaKmkOZ3r2tMPrBY1K2s5Fd-cP2I4DQCNo4YLkeM84WUmRVVKXQbstIZFZ-vUEWo_mSRvKvrQ4_p-Qeb5FR_qkdJpA4HJM
+          get gallery-diu-certificate.jpg APXyLQfVYdBS2SXv6qIiDJA2ojq_5BEvP-1oDrT9Oe3L8sGcjBfnyLtKFHDDaPZSTE07g3PhN6tC6C2zXg4EivoQP_fYjwNQMhE2oZADw4ElT1HYN8saEI3Zwv1UXO2KDkXJ3fIkNz_c43miMtmVRcmBD3Z47n_zlhm8VYQphpSaAmak11jmC_PyNENMdgRTAC8udoE34kh_GAF8CA-_XZmwWq7M-fgoLJjvfWtWL_Sw
+          get gallery-uttara-certificate.jpg APXyLQf4UPD6OlogSblfEMAQwEtP3zMs1AV3fp19U07Eq41WWGF6bFHfEn3Zo9Tzcvzs5RxPfX_IXAEF_kbB18UIEaYrNYqB4MIna3ZbXyfzcSIBRJnJJAsv6MfHtsShqKiJJs6sV4nqL08cERpQB0Wux-ZtfBqJ-04WkaDknGi61PaYpGSd61kRGG5GDCVbkmv8i4O0fxV3BVOdL4QLQwN7jJ1OyzpAPi8_8UdczAwA1qc
+          get gallery-cyber-security-day.jpg APXyLQcPQ7bShqyf4VFIW1833QJxAJ8wdjwW9yafkJ9eqoyiDzOZpsjcBESauN4UEgIxmMqKmQNmtDCtaZeyq4gzYSLHpDwoR-drNO41lyKakmbnAIpvLVrlqlG8RZaLHR7w8M-KOkEMW0k96dRD7rVhuIxJs5HFAWOCoby8fMFw6GYcXcrd9V9yhGt76LZrOBEmx2kvg48_sytdMwbpDKjEC2vTU--lUYRGcHrfax_404U
+          get gallery-graduation.jpg APXyLQeoTLXJSy_kvAGV9ZjS4stA7RRQGhlTqZBTpE-oCYOT0I9Y2Ql2AD7OS1rknPRvil8auCUJQxB-TrgprPCUGNPskKjL97786L2d_yfE4I-LAtLQgXzRbQ3JVg955qijFNTYDMHsOYYMHiCU4LRzwBKcAYlPOcq1crtHLaCNGsABJ4EfMgpqDEZtdkp1sj-2gSyeFgQy6CH-QjtZq4I9plHpfUkkWp3Vj92iYMlD6xA
+          get gallery-adust-keynote.jpg APXyLQduYWPMpQXFrBMzYfu-IAV-8ZNlKRHYnu0dUOwVn7w82wTI2Xw9arEDuCfy1ALO8qs4K4-iiL3CCxI3a1gvgof4IAwXZtioJju5u0zZ_5LwAoZBA3qCqF1dhKz22f3jd-GWP9lXGc9GgvY2A5Qrvi-TZwA__RSgapE33wJNJxeq8D5DdRGVZGNVoQXhzvl28za3Aq6kpxv0CTH7FOPBwcaQ8r6s1qfJaxxXp0ABlPI
+          get gallery-yuhan-scholarship.jpg APXyLQcqoKTyqOEQnsaz_Au5gXZfW9aen_BujpcmmZmGSOS_BKLK8AAexc0VHwoJzCeKBDNCB3hXPQCjJ9mrFxz3ejirJ1w2pWl8eWqQLNwo2RbogSrXXOW5r57oHVHJ3E8_208nz0bepiszcykUBXOX5oKsMZE6Tdeo2ixLek-V-7VMd4jmpDaiGtB03TU8
+          get gallery-yuhan-recipients.jpg APXyLQeyeMiGiQGFp5lsvNk2kA140Vne_Gf83VaGwatpq1kYX_LdyR4K03OORuejfYR59xrEvcuS0P5JapKYoPpxj3u7QV_gllMBjiy2oURDdk9PitOmCQFdi-AmIPzQXMKcxy-Pe2AUVeKzf90nh310KZfWrWHjZ-xVwOmJhCofy3_ZRxkTAG7qt74SMn7B6_5SlLaboChbIwtl9s464bdDPzHrmSTdTu2u577eChTZG64
+      - name: Save the photos and rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum *.html *.css *.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add *.jpg
+          git diff --cached --quiet && exit 0
+          git commit -m "Add photos from the old site"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
