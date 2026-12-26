@@ -1,6 +1,7 @@
 """Reads the public Google Scholar profile once and saves the totals in scholar.json.
 If Google blocks the request, the last saved numbers stay on the site."""
 import datetime, json, re, sys, urllib.request
+from zoneinfo import ZoneInfo
 
 URL = "https://scholar.google.com/citations?user=PkpuXx8AAAAJ&hl=en"
 
@@ -22,6 +23,6 @@ if __name__ == "__main__":
     if new["citations"][0] < old["citations"][0] * 0.8:
         print("::warning::The new total is far lower than the old one, keeping the old numbers")
         sys.exit(0)
-    new["updated"] = datetime.date.today().isoformat()
+    new["updated"] = datetime.datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()
     json.dump(new, open("scholar.json", "w"), indent=2)
     print("Saved", new)
