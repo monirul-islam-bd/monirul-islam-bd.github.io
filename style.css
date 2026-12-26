@@ -27,6 +27,7 @@ section{padding-block:clamp(40px,6vw,68px)}section+section{border-top:1px solid 
 .facts{background:var(--tint)}.facts ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;margin-block:0;padding-block:28px}
 .big{display:block;font-size:36px;font-weight:800;color:var(--hot)}
 .areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 56px}.areas p{margin-top:8px;color:var(--soft)}
+.about{columns:2;column-gap:56px}.about p{break-inside:avoid;margin-bottom:16px}.mail{font-weight:600;font-size:20px;overflow-wrap:anywhere}
 /* lists */
 .pubs{list-style:none;padding:0;margin-block:0;display:grid;gap:26px}.pubs a{font-weight:600;font-size:18px;line-height:1.4}
 .pubs p{color:var(--soft);font-size:15px;margin-top:5px;max-width:80ch}.pubs b{color:var(--ink)}
@@ -40,5 +41,5 @@ section{padding-block:clamp(40px,6vw,68px)}section+section{border-top:1px solid 
 .photos{columns:2;column-gap:32px}.photos figure{margin:0 0 32px;break-inside:avoid}.photos img{display:block;width:100%;height:auto;border:1px solid var(--line)}.photos figcaption{color:var(--soft);font-size:15px;margin-top:8px}
 [hidden]{display:none!important}
 footer{background:var(--band);color:#d3def5;padding-block:32px}footer a{color:#fff}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 26px}footer span{margin-right:auto}
-@media(max-width:760px){.photos{columns:1}.brand{width:100%}nav{gap:0 20px}.intro{grid-template-columns:minmax(0,1fr);gap:0}.intro>div{padding-bottom:32px}.intro img{width:min(300px,80%)}.waves{right:-420px}.facts ul,.areas{grid-template-columns:repeat(2,minmax(0,1fr))}.areas{grid-template-columns:minmax(0,1fr)}.year,.row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.photos,.about{columns:1}.brand{width:100%}nav{gap:0 20px}.intro{grid-template-columns:minmax(0,1fr);gap:0}.intro>div{padding-bottom:32px}.intro img{width:min(300px,80%)}.waves{right:-420px}.facts ul,.areas{grid-template-columns:repeat(2,minmax(0,1fr))}.areas{grid-template-columns:minmax(0,1fr)}.year,.row{grid-template-columns:minmax(0,1fr)}}
 @media print{header,footer{background:none;color:#000}header a,.title p{color:#000}.filter,.links{display:none}}
