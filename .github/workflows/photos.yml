@@ -1,66 +1,125 @@
-# One-time task: copies the photos from the old Google Site into this repository.
-name: Copy photos from the old site
+# One-time task: adds three papers, a new bio, contact details and an Activities page.
+name: Site update
 on:
   push:
     paths: [.github/workflows/photos.yml]
-  workflow_dispatch:
 permissions:
   contents: write
   pages: write
 jobs:
-  copy:
+  update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install --quiet --break-system-packages pillow
-      - name: Download the photos
+      - name: Update the pages
         shell: python
         run: |
-          import html, io, re, sys, urllib.request
-          from PIL import Image
-          OLD = "https://sites.google.com/view/md-monirul-islam/"
-          # original width and height of each photo on the old site -> new file name
-          NAMES = {
-              (1280, 1610): "photo.jpg",
-              (887, 832): "gallery-top-2-percent.jpg",
-              (637, 437): "gallery-uttara-award.jpg",
-              (1280, 886): "gallery-diu-certificate.jpg",
-              (1280, 921): "gallery-uttara-certificate.jpg",
-              (957, 667): "gallery-cyber-security-day.jpg",
-              (522, 506): "gallery-graduation.jpg",
-              (1280, 891): "gallery-adust-keynote.jpg",
-              (1280, 1707): "gallery-yuhan-scholarship.jpg",
-              (753, 482): "gallery-yuhan-recipients.jpg",
-          }
-          def read(url):
-              with urllib.request.urlopen(url, timeout=30) as r:
-                  return r.read()
-          left = dict(NAMES)
-          for page in ("home", "gallery"):
-              text = html.unescape(read(OLD + page).decode("utf-8", "replace"))
-              links = dict.fromkeys(re.findall(r"https://[\w.-]+/sitesv-images-rt/[\w-]+", text))
-              print(page, len(links), "image links")
-              for link in links:
-                  try:
-                      im = Image.open(io.BytesIO(read(link + "=w1280")))
-                  except Exception as err:
-                      print("skipped:", err)
-                      continue
-                  name = left.pop(im.size, None)
-                  print(im.size, name)
-                  if name:
-                      im.convert("RGB").save(name, quality=88)
-          if left:
-              sys.exit(f"Not found: {left}")
-      - name: Save the photos and rebuild the site
+          import re
+          MAIL = "monirul@hufs.ac.kr"
+          def edit(name, pairs):
+              t = open(name, encoding="utf-8").read()
+              for a, b in pairs:
+                  assert t.count(a) == 1, (name, t.count(a), a[:60])
+                  t = t.replace(a, b)
+              open(name, "w", encoding="utf-8").write(t)
+          def paper(topic, kind, link, title, authors, venue):
+              return f'<li data-t="{topic}" data-k="{kind}"><a href="{link}">{title}</a><p>{authors}</p><p class="venue">{venue}</p></li>\n'
+          ME = "<b>Md Monirul Islam</b>"
+          FL = paper("net", "j", "https://www.sciencedirect.com/science/article/pii/S2405959526001645", "Federated learning-based privacy-preserving and secure mobility and handover prediction in MEC-integrated cellular networks", f"Kamrul Hasan, {ME}, Seong Ho Jeong", "<i>ICT Express</i>, 2026 · SCIE, Q1")
+          IDS = paper("net", "c", "https://ieeexplore.ieee.org/document/11480495", "Hybrid Feature-Aware Stacking for Intrusion Detection in 5G eMBB Networks", f"{ME}, Seong Ho Jeong", "<i>40th International Conference on Information Networking (ICOIN), IEEE</i>, 2026 · Lead author")
+          PD = paper("med", "j", "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0333418", "An interpretable and balanced machine learning framework for Parkinson’s disease prediction using feature engineering and explainable AI", f"Nasim Mahmud Nayan, Al Mamun Rana, {ME}, Jia Uddin, Tahmina Yasmin, Jasim Uddin", "<i>PLoS One</i>, 2025")
+
+          edit("publications.html", [
+              ("18 journal papers and 10 conference papers", "20 journal papers and 11 conference papers"),
+              ('<h2>2026</h2><ul class="pubs">\n', '<h2>2026</h2><ul class="pubs">\n' + FL),
+              ('</ul></div>\n<div class="year"><h2>2024</h2>', IDS + '</ul></div>\n<div class="year"><h2>2025</h2><ul class="pubs">\n' + PD + '</ul></div>\n<div class="year"><h2>2024</h2>'),
+          ])
+
+          t = open("index.html", encoding="utf-8").read()
+          t = re.sub(r"<p>I work on 5G/6G.*?</p>\n<!-- EMAIL.*?-->", "<p>I use artificial intelligence to make 5G and 6G networks faster, more reliable and more secure. I also build IoT systems and medical AI models for real problems.</p>", t, flags=re.S)
+          t = re.sub(r'<div class="areas">.*?</div></div>\n</div></section>', '''<div class="areas"><div><h3>5G/6G networks</h3><p>Evaluating and optimizing 6G performance against the IMT-2030 KPIs, and predicting mobility and handover with federated learning.</p></div>
+          <div><h3>Network security</h3><p>Machine learning that detects intrusions in 5G traffic, and learning methods that keep user data private.</p></div>
+          <div><h3>AI-enabled Internet of Things</h3><p>Sensor systems and machine learning for pond water quality, fish survival and air pollution in Bangladesh.</p></div>
+          <div><h3>Medical AI and computer vision</h3><p>Deep learning for brain tumors, oral lesions, leukemia and chest X-rays, and for Bangladeshi sign language.</p></div></div>
+          </div></section>''', t, count=1, flags=re.S)
+          open("index.html", "w", encoding="utf-8").write(t)
+          edit("index.html", [
+              ('<span class="big">18</span>', '<span class="big">20</span>'),
+              ('<span class="big">10</span>', '<span class="big">11</span>'),
+              ("See all 28 publications", "See all 31 publications"),
+              ('<div class="links"><a href="publications.html">Publications</a>', '<div class="links"><a href="#contact">Contact me</a><a href="publications.html">Publications</a>'),
+              ('<section><div class="wrap"><h2>Citations</h2>', '''<section><div class="wrap"><h2>About me</h2>
+          <div class="about"><p>I am a PhD candidate and Graduate Research Assistant at Hankuk University of Foreign Studies in South Korea. My current research has three parts: measuring and improving 6G performance, predicting when a moving user will switch cells, and detecting attacks in 5G traffic.</p>
+          <p>Before coming to Korea in 2024, I taught at universities in Bangladesh for five years, most recently as Assistant Professor of Software Engineering at Daffodil International University. I also served as Research Coordinator, Director of the ICT Cell and Head of the Rising Research Lab.</p>
+          <p>My earlier research put sensors in fish ponds and in polluted city air, and trained deep learning models to read medical images. I hold an M.Sc. from DUET and a B.Sc. from PUST, both in Computer Science and Engineering.</p>
+          <p><a href="experience.html">Experience and education</a></p></div>
+          </div></section>
+          <section><div class="wrap"><h2>Citations</h2>'''),
+              ('<p class="more"><a href="publications.html">See all 31 publications</a></p>\n</div></section>\n', f'''<p class="more"><a href="publications.html">See all 31 publications</a></p>
+          </div></section>
+          <section id="contact"><div class="wrap"><h2>Contact</h2>
+          <div><div class="row"><div class="when">Email</div><div><a class="mail" href="mailto:{MAIL}">{MAIL}</a><p>For research collaboration, questions about my papers and invited talks.</p></div></div>
+          <div class="row"><div class="when">Address</div><div><p>Department of Information and Communications Engineering, Hankuk University of Foreign Studies, South Korea</p></div></div>
+          <div class="row"><div class="when">Profiles</div><div><p><a href="https://scholar.google.com/citations?user=PkpuXx8AAAAJ&hl=en">Google Scholar</a>, <a href="https://orcid.org/0000-0001-8510-0593">ORCID</a>, <a href="https://www.scopus.com/authid/detail.uri?authorId=57222381565">Scopus</a>, <a href="https://github.com/Risingresearchlab">GitHub</a></p></div></div></div>
+          </div></section>
+          '''),
+          ])
+          t = open("index.html", encoding="utf-8").read()
+          first = t.index("</li>", t.index("Selected papers")) + 6
+          open("index.html", "w", encoding="utf-8").write(t[:first] + FL + t[first:])
+
+          edit("experience.html", [('<section><div class="wrap"><h2>Earlier positions</h2>', '''<section><div class="wrap"><h2>Courses taught</h2>
+          <!-- COURSES: replace the paragraph below with a list, for example
+          <ul class="plain"><li>First course</li><li>Second course</li></ul> -->
+          <p>The course list will be added here.</p>
+          </div></section>
+          <section><div class="wrap"><h2>Earlier positions</h2>''')])
+
+          a = open("awards.html", encoding="utf-8").read()
+          start = a.index('<section><div class="wrap"><h2>Workshops and seminars</h2>')
+          end = a.index("</main>")
+          head, foot = a[:a.index("<main>") + 7], a[end:]
+          open("awards.html", "w", encoding="utf-8").write(a[:start] + a[end:])
+          row = lambda w, h, p: f'<div class="row"><div class="when">{w}</div><div><h3>{h}</h3><p>{p}</p></div></div>\n'
+          sec = lambda h, b, more="": f'<section><div class="wrap"><h2>{h}</h2>\n<div>{b}</div>\n{more}</div></section>\n'
+          body = (sec("Talks", row("Keynote speaker", "Machine learning for beginners", "Atish Dipankar University of Science and Technology (ADUST), Bangladesh"))
+              + sec("Conferences", row("2026", "40th International Conference on Information Networking (ICOIN)", 'Paper on intrusion detection in 5G networks. <a href="publications.html">See all conference papers</a>'))
+              + sec("Workshops and seminars", row("10 Aug 2022", "Greet and Meet program", "BdREN and UGC, Bangladesh") + row("12 and 13 Jun 2022", "Outcome Based Education Curriculum", "University Grants Commission of Bangladesh") + row("2020", "1st International Webinar", "iSTEM Bangladesh") + row("Workshop", "Machine Learning and Deep Learning for Intelligent Systems", "Japan Bangladesh Robotics and Advanced Technology Research Center (JBRATRC)"))
+              + sec("Events", row("23 Apr 2025", "New Il-han Scholarship award ceremony", "Yuhan Foundation, South Korea") + row("Event", "Cyber Security Awareness Day", "With the Vice Chancellors of DIU and BDU, Bangladesh"), '<p class="more"><a href="gallery.html">See the photos</a></p>\n'))
+          h = head.replace("Awards | Md.", "Activities | Md.").replace("Awards, scholarships and training of", "Talks, conferences, workshops and events of").replace("<h1>Awards and training</h1><p>Scholarships, research awards and verified course certificates.</p>", "<h1>Activities</h1><p>Talks, conferences, workshops and events.</p>").replace(" aria-current=page", "")
+          open("activities.html", "w", encoding="utf-8").write(h + body + foot)
+
+          for n in ("index", "publications", "experience", "activities", "awards", "gallery"):
+              f = n + ".html"
+              t = open(f, encoding="utf-8").read()
+              i = t.index('<a href="awards.html"')
+              cur = " aria-current=page" if n == "activities" else ""
+              t = t[:i] + f'<a href="activities.html"{cur}>Activities</a>' + t[i:]
+              gallery = ">Gallery</a></nav>"
+              assert t.count(gallery) == 1
+              t = t.replace(gallery, '>Gallery</a><a href="index.html#contact">Contact</a></nav>').replace("Islam, 2026</span>", f'Islam, 2026</span><a href="mailto:{MAIL}">{MAIL}</a>')
+              open(f, "w", encoding="utf-8").write(t)
+          edit("style.css", [("/* lists */", ".about{columns:2;column-gap:56px}.about p{break-inside:avoid;margin-bottom:16px}.mail{font-weight:600;font-size:20px;overflow-wrap:anywhere}\n/* lists */"), ("@media(max-width:760px){.photos{columns:1}", "@media(max-width:760px){.photos,.about{columns:1}")])
+          open("README.md", "w", encoding="utf-8").write("""# Md. Monirul Islam: personal website
+
+          Live at https://monirul-islam-bd.github.io
+
+          Open a file, click the pencil icon, change the text, then click **Commit changes**. The site updates in a minute or two.
+
+          - **Bio and contact:** `index.html`
+          - **Courses:** `experience.html`, search for `COURSES`
+          - **Workshops, conferences, events:** `activities.html`, copy one line that starts with `<div class="row">` and change the text
+          - **New paper:** `publications.html`, copy one line that starts with `<li` and change it, then update the counts there and in `index.html`
+          - **Photos:** upload the image, then copy one `<figure>` line in `gallery.html`
+          - **Citations:** updated from Google Scholar every day by `.github/workflows/scholar.yml`
+          """)
+      - name: Save and rebuild the site
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum *.html *.css *.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add *.jpg
-          git diff --cached --quiet && exit 0
-          git commit -m "Add photos from the old site"
+          git add -A
+          git commit -m "Add papers, bio, contact and activities"
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
