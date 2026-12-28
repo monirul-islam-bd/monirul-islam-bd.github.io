@@ -38,12 +38,12 @@
 <p><a href="experience.html">Experience and education</a></p></div>
 </div></section>
 <section><div class="wrap"><h2>Citations</h2>
-<table class="cites"><thead><tr><th>Google Scholar</th><th>All</th><th id="since">Since 2021</th><th class="live" hidden>OpenAlex, live</th></tr></thead><tbody>
-<tr><th>Citations</th><td id="citations-0">1,641</td><td id="citations-1">1,635</td><td class="live" id="live-0" hidden></td></tr>
-<tr><th>h-index</th><td id="h_index-0">22</td><td id="h_index-1">22</td><td class="live" id="live-1" hidden></td></tr>
-<tr><th>i10-index</th><td id="i10_index-0">28</td><td id="i10_index-1">28</td><td class="live" id="live-2" hidden></td></tr>
+<table class="cites"><thead><tr><th>Google Scholar</th><th>All</th><th id="since">Since 2021</th></tr></thead><tbody>
+<tr><th>Citations</th><td id="citations-0">1,641</td><td id="citations-1">1,635</td></tr>
+<tr><th>h-index</th><td id="h_index-0">22</td><td id="h_index-1">22</td></tr>
+<tr><th>i10-index</th><td id="i10_index-0">28</td><td id="i10_index-1">28</td></tr>
 </tbody></table>
-<p class="asof"><span id="now"></span>Google Scholar numbers are from <a href="https://scholar.google.com/citations?user=PkpuXx8AAAAJ&hl=en">my profile</a><span id="asof"></span>.</p>
+<p class="asof">From <a href="https://scholar.google.com/citations?user=PkpuXx8AAAAJ&hl=en">my Google Scholar profile</a><span id="asof"></span>.</p>
 </div></section>
 <section><div class="wrap"><h2>Research</h2>
 <div class="areas"><div><h3>5G/6G networks</h3><p>Deep reinforcement learning for task offloading and random access, and evaluation of 6G performance against the IMT-2030 KPIs.</p></div>
@@ -69,25 +69,6 @@ fetch('scholar.json',{cache:'no-cache'}).then(r=>r.json()).then(s=>{
   for(const k of ['citations','h_index','i10_index'])s[k].forEach((n,i)=>document.getElementById(k+'-'+i).textContent=n.toLocaleString('en'));
   document.getElementById('since').textContent='Since '+s.since;
   document.getElementById('asof').textContent=', last updated '+new Date(s.updated+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-}).catch(()=>{});
-// Live column: read from OpenAlex on every page load. For a new paper, add its DOI to this list.
-const dois=[
-  '10.1016/j.imu.2022.100916','10.1016/j.health.2023.100270','10.1016/j.imu.2024.101483','10.1016/j.health.2024.100350',
-  '10.3390/a15080287','10.3390/systems11040208','10.1016/j.micpro.2023.104930','10.1016/j.icte.2025.12.012',
-  '10.11591/ijece.v12i1.pp826-833','10.1016/j.sasc.2024.200121','10.1016/j.imu.2022.101077','10.11591/ijai.v10.i3.pp614-622',
-  '10.3390/s23239367','10.1016/j.dib.2023.109761','10.3390/diagnostics13213360','10.1007/978-3-030-68452-5_11',
-  '10.1007/978-3-031-34622-4_1','10.1016/j.dib.2022.108747','10.1109/sti50764.2020.9350326','10.33166/aetic.2024.03.002',
-  '10.1109/iccci50826.2021.9457001','10.1007/978-3-031-09729-4_4','10.1007/978-3-031-50215-6_12','10.1007/978-3-031-17181-9_12',
-  '10.1007/978-3-031-17181-9_6','10.1109/icsct53883.2021.9642535','10.1109/icsct53883.2021.9642569','10.1016/j.icte.2026.09.013',
-  '10.1371/journal.pone.0333418','10.1016/j.dib.2024.110578','10.1109/icoin68469.2026.11480495','10.1109/icrpset64863.2024.10955923',
-  '10.1109/ictc66702.2025.11388016','10.24042/ijecs.v1i2.10393','10.37934/araset.52.1.106121','10.3390/j4030027',
-  '10.3390/s24216895','10.52549/ijeei.v13i1.5069','10.1371/journal.pone.0313835'];
-fetch('https://api.openalex.org/works?per-page=100&select=id,cited_by_count&filter=doi:'+dois.join('|'),{cache:'no-store'}).then(r=>r.json()).then(d=>{
-  const n=d.results.map(w=>w.cited_by_count).sort((a,b)=>b-a);
-  if(!n.length)return;
-  [n.reduce((a,b)=>a+b),n.filter((c,i)=>c>i).length,n.filter(c=>c>=10).length].forEach((v,i)=>document.getElementById('live-'+i).textContent=v.toLocaleString('en'));
-  document.querySelectorAll('.live').forEach(e=>e.hidden=false);
-  document.getElementById('now').textContent='Live count for '+n.length+' papers, read '+new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+'. ';
 }).catch(()=>{});
 </script>
 <script>
