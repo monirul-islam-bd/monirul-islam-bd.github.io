@@ -1,24 +1,42 @@
+
 name: Update Google Scholar numbers
+
 on:
   schedule:
-    - cron: "20 1,5,9,21 * * *"   # 06:20, 10:20, 14:20 and 18:20 in Korea
+    - cron: "20 1,5,9,21 * * *"
   workflow_dispatch:
+
 permissions:
   contents: write
   pages: write
+
 jobs:
   update:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 update_scholar.py
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update Google Scholar metrics
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: python3 update_scholar.py
+
       - name: Save the new numbers and rebuild the site
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet scholar.json; then exit 0; fi
+          if git diff --quiet scholar.json; then
+            echo "No changes to citation data."
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update Google Scholar numbers" scholar.json
+
+          git add scholar.json
+          git commit -m "Update Google Scholar numbers"
           git push
+
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
