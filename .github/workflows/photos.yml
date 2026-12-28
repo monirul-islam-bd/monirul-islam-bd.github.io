@@ -1,4 +1,4 @@
-# One-time task: lines up the profile photo with the name and makes a light copy of the photo.
+# One-time task: shows the current date in the Citations box, next to the date the numbers were read.
 name: Site update
 on:
   push:
@@ -11,41 +11,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install --quiet --break-system-packages pillow
-      - name: Update the photo
+      - name: Update the Citations box
         shell: python
         run: |
-          import io, os, re
-          from PIL import Image, ImageCms, ImageOps
-          src = "IMG_3916 (1).JPG"
-          im = Image.open(src)
-          print("original:", im.size, os.path.getsize(src), "bytes, GPS data:", bool(im.getexif().get_ifd(0x8825)))
-          icc = im.info.get("icc_profile")
-          im = ImageOps.exif_transpose(im).convert("RGB")
-          if icc:
-              im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), ImageCms.createProfile("sRGB"))
-          im.thumbnail((1000, 1500), Image.LANCZOS)
-          out = Image.new("RGB", im.size)
-          out.paste(im)
-          out.save("profile.jpg", quality=88, progressive=True)
-          print("copy:", out.size, os.path.getsize("profile.jpg"), "bytes")
-
           t = open("index.html", encoding="utf-8").read()
-          tag = f'<img src="profile.jpg" width="{out.width}" height="{out.height}" alt="Portrait of Md. Monirul Islam">'
-          t, n = re.subn(r'<img [^>]*alt="Portrait of Md\. Monirul Islam"[^>]*>', tag, t)
-          assert n == 1, n
-          assert t.count('href="style.css"') == 1
-          t = t.replace('href="style.css"', 'href="style.css?v=2"')
-          open("index.html", "w", encoding="utf-8").write(t)
-
-          s = open("style.css", encoding="utf-8").read()
+          day = "toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})"
           for a, b in [
-              ("gap:56px;align-items:end;padding-top:28px}", "gap:56px;align-items:start;padding-top:28px}"),
-              (".intro>div{padding-bottom:60px;align-self:center}.intro img{display:block;width:100%;height:auto}", ".intro>div{padding-bottom:48px}.intro img{display:block;width:100%;height:auto;margin:6px 0 48px}"),
+              ('<p class="asof">From ', '<p class="asof"><span id="today"></span>Numbers from '),
+              ('</a>, <span id="asof">26 December 2026</span>', '</a>, last read on <span id="asof">28 December 2026</span>'),
+              ('>1,637</td>', '>1,641</td>'),
+              ('>1,631</td>', '>1,635</td>'),
+              ("fetch('scholar.json'", "document.getElementById('today').textContent='Today: '+new Date()." + day + "+'. ';\nfetch('scholar.json'"),
           ]:
-              assert s.count(a) == 1, a
-              s = s.replace(a, b)
-          open("style.css", "w", encoding="utf-8").write(s)
+              assert t.count(a) == 1, a
+              t = t.replace(a, b)
+          open("index.html", "w", encoding="utf-8").write(t)
       - name: Save and rebuild the site
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,6 +33,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Line up the profile photo with the name"
+          git commit -m "Show the current date in the Citations box"
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
