@@ -1,4 +1,4 @@
-# One-time task: shows when the Google Scholar numbers were last updated, taken from scholar.json.
+# One-time task: makes the paper counts follow the list on the Publications page.
 name: Site update
 on:
   push:
@@ -11,19 +11,43 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Update the Citations box
+      - name: Update the paper counts
         shell: python
         run: |
-          t = open("index.html", encoding="utf-8").read()
-          since = "document.getElementById('since').textContent='Since '+s.since;"
-          asof = "document.getElementById('asof').textContent=', last updated '+new Date(s.updated+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});"
-          for a, b in [
-              ('>my profile</a>.</p>', '>my profile</a><span id="asof"></span>.</p>'),
-              (since, since + "\n  " + asof),
-          ]:
-              assert t.count(a) == 1, a
-              t = t.replace(a, b)
-          open("index.html", "w", encoding="utf-8").write(t)
+          def edit(name, changes):
+              t = open(name, encoding="utf-8").read()
+              for a, b in changes:
+                  assert t.count(a) == 1, (name, a, t.count(a))
+                  t = t.replace(a, b)
+              open(name, "w", encoding="utf-8").write(t)
+          p = open("publications.html", encoding="utf-8").read()
+          j, c = p.count('data-k="j"'), p.count('data-k="c"')
+          print("journal", j, "conference", c)
+          assert j + c == p.count('<li data-t=')
+          edit("publications.html", [
+              ('20 journal papers and 11 conference papers', f'<span id="n-j">{j}</span> journal papers and <span id="n-c">{c}</span> conference papers'),
+              ('</main>', '''<script>
+          // Counts the papers in the list above. data-k="j" is a journal paper, data-k="c" a conference paper.
+          for(const k of ['j','c'])document.getElementById('n-'+k).textContent=document.querySelectorAll('.pubs li[data-k="'+k+'"]').length;
+          </script>
+          </main>'''),
+          ])
+          edit("index.html", [
+              ('<span class="big">20</span>journal papers', f'<span class="big" id="n-j">{j}</span>journal papers'),
+              ('<span class="big">11</span>conference papers', f'<span class="big" id="n-c">{c}</span>conference papers'),
+              ('See all 31 publications', f'See all <span id="n-all">{j + c}</span> publications'),
+              ('</main>', '''<script>
+          // Paper counts: counted from the list in publications.html on every page load.
+          fetch('publications.html',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject()).then(h=>{
+            const page=new DOMParser().parseFromString(h,'text/html'),count=q=>page.querySelectorAll(q).length;
+            if(!count('.pubs li'))return;
+            document.getElementById('n-j').textContent=count('.pubs li[data-k="j"]');
+            document.getElementById('n-c').textContent=count('.pubs li[data-k="c"]');
+            document.getElementById('n-all').textContent=count('.pubs li');
+          }).catch(()=>{});
+          </script>
+          </main>'''),
+          ])
       - name: Save and rebuild the site
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,6 +55,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Show when the Google Scholar numbers were last updated"
+          git commit -m "Count the papers automatically"
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
