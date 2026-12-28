@@ -1,7 +1,7 @@
 name: Update Google Scholar numbers
 on:
   schedule:
-    - cron: "20 21 * * *"   # every day, 06:20 in Korea
+    - cron: "20 1,5,9,21 * * *"   # 06:20, 10:20, 14:20 and 18:20 in Korea
   workflow_dispatch:
 permissions:
   contents: write
