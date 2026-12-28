@@ -39,11 +39,11 @@
 </div></section>
 <section><div class="wrap"><h2>Citations</h2>
 <table class="cites"><thead><tr><th>Google Scholar</th><th>All</th><th id="since">Since 2021</th></tr></thead><tbody>
-<tr><th>Citations</th><td id="citations-0">1,637</td><td id="citations-1">1,631</td></tr>
+<tr><th>Citations</th><td id="citations-0">1,641</td><td id="citations-1">1,635</td></tr>
 <tr><th>h-index</th><td id="h_index-0">22</td><td id="h_index-1">22</td></tr>
 <tr><th>i10-index</th><td id="i10_index-0">28</td><td id="i10_index-1">28</td></tr>
 </tbody></table>
-<p class="asof">From <a href="https://scholar.google.com/citations?user=PkpuXx8AAAAJ&hl=en">my Google Scholar profile</a>, <span id="asof">26 December 2026</span></p>
+<p class="asof"><span id="today"></span>Numbers from <a href="https://scholar.google.com/citations?user=PkpuXx8AAAAJ&hl=en">my Google Scholar profile</a>, last read on <span id="asof">28 December 2026</span></p>
 </div></section>
 <section><div class="wrap"><h2>Research</h2>
 <div class="areas"><div><h3>5G/6G networks</h3><p>Deep reinforcement learning for task offloading and random access, and evaluation of 6G performance against the IMT-2030 KPIs.</p></div>
@@ -65,6 +65,7 @@
 </div></section>
 <script>
 // Shows the newest numbers from scholar.json, which a daily GitHub task updates.
+document.getElementById('today').textContent='Today: '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'. ';
 fetch('scholar.json',{cache:'no-cache'}).then(r=>r.json()).then(s=>{
   for(const k of ['citations','h_index','i10_index'])s[k].forEach((n,i)=>document.getElementById(k+'-'+i).textContent=n.toLocaleString('en'));
   document.getElementById('since').textContent='Since '+s.since;
