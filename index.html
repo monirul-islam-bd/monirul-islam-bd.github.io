@@ -30,7 +30,7 @@
 <img src="profile.jpg" width="1000" height="1500" alt="Portrait of Md. Monirul Islam"></div>
 </div></header>
 <main>
-<div class="facts"><ul class="wrap"><li><span class="big">20</span>journal papers</li><li><span class="big">11</span>conference papers</li><li><span class="big">Top 2%</span><a href="https://topscinet.com/top_social/public_profile/islam-md-monirul-1/">Scientists list</a>, single year 2025 and 2026, Elsevier and Stanford University</li><li><span class="big">₩10M</span>Yuhan scholarship, 2025 academic year</li></ul></div>
+<div class="facts"><ul class="wrap"><li><span class="big" id="n-j">20</span>journal papers</li><li><span class="big" id="n-c">13</span>conference papers</li><li><span class="big">Top 2%</span><a href="https://topscinet.com/top_social/public_profile/islam-md-monirul-1/">Scientists list</a>, single year 2025 and 2026, Elsevier and Stanford University</li><li><span class="big">₩10M</span>Yuhan scholarship, 2025 academic year</li></ul></div>
 <section><div class="wrap"><h2>About me</h2>
 <div class="about"><p>I am a PhD candidate and Graduate Research Assistant at Hankuk University of Foreign Studies in South Korea. My current research uses deep reinforcement learning and federated learning to manage resources in 6G networks, such as task offloading for edge IoT devices and random access when many devices connect at once. I also work on intrusion detection for 5G networks with explainable AI.</p>
 <p>Before coming to Korea in 2024, I taught at universities in Bangladesh for five years, most recently as Assistant Professor of Software Engineering at Daffodil International University. I also served as Research Coordinator, Director of the ICT Cell and Head of the Rising Research Lab.</p>
@@ -56,7 +56,7 @@
 <li data-t="net" data-k="j"><a href="https://www.sciencedirect.com/science/article/pii/S2405959526001645">Federated learning-based privacy-preserving and secure mobility and handover prediction in MEC-integrated cellular networks</a><p>Kamrul Hasan, <b>Md Monirul Islam</b>, Seong Ho Jeong</p><p class="venue"><i>ICT Express</i>, 2026 · SCIE, Q1</p></li>
 <li data-t="med" data-k="j"><a href="https://www.mdpi.com/2075-4418/13/21/3360">Benign and Malignant Oral Lesion Image Classification Using Fine-Tuned Transfer Learning Techniques</a><p><b>Md Monirul Islam</b>, KM Rafiqul Alam, Jia Uddin, Imran Ashraf, Md Abdus Samad</p><p class="venue"><i>Diagnostics, MDPI</i>, 2023 · SCIE and Scopus, Q1</p></li>
 <li data-t="iot" data-k="j"><a href="https://www.sciencedirect.com/science/article/pii/S0141933123001746">Monitoring water quality metrics of ponds with IoT sensors and machine learning to predict fish species survival</a><p><b>Md Monirul Islam</b>, Mohammod Abul Kashem, Salem A Alyami, Mohammad Ali Moni</p><p class="venue"><i>Microprocessors and Microsystems, Elsevier</i>, 2023 · SCIE and Scopus, Q2</p></li></ul>
-<p class="more"><a href="publications.html">See all 31 publications</a></p>
+<p class="more"><a href="publications.html">See all <span id="n-all">33</span> publications</a></p>
 </div></section>
 <section id="contact"><div class="wrap"><h2>Contact</h2>
 <div><div class="row"><div class="when">Email</div><div><a class="mail" href="mailto:monirul@hufs.ac.kr">monirul@hufs.ac.kr</a><p>For research collaboration, questions about my papers and invited talks.</p></div></div>
@@ -88,6 +88,16 @@ fetch('https://api.openalex.org/works?per-page=100&select=id,cited_by_count&filt
   [n.reduce((a,b)=>a+b),n.filter((c,i)=>c>i).length,n.filter(c=>c>=10).length].forEach((v,i)=>document.getElementById('live-'+i).textContent=v.toLocaleString('en'));
   document.querySelectorAll('.live').forEach(e=>e.hidden=false);
   document.getElementById('now').textContent='Live count for '+n.length+' papers, read '+new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+'. ';
+}).catch(()=>{});
+</script>
+<script>
+// Paper counts: counted from the list in publications.html on every page load.
+fetch('publications.html',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject()).then(h=>{
+  const page=new DOMParser().parseFromString(h,'text/html'),count=q=>page.querySelectorAll(q).length;
+  if(!count('.pubs li'))return;
+  document.getElementById('n-j').textContent=count('.pubs li[data-k="j"]');
+  document.getElementById('n-c').textContent=count('.pubs li[data-k="c"]');
+  document.getElementById('n-all').textContent=count('.pubs li');
 }).catch(()=>{});
 </script>
 </main>
