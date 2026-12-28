@@ -1,4 +1,4 @@
-# One-time task: shows the current date in the Citations box, next to the date the numbers were read.
+# One-time task: adds a live citation column (OpenAlex) to the Citations table on the homepage.
 name: Site update
 on:
   push:
@@ -14,17 +14,42 @@ jobs:
       - name: Update the Citations box
         shell: python
         run: |
+          import re
           t = open("index.html", encoding="utf-8").read()
-          day = "toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})"
-          for a, b in [
-              ('<p class="asof">From ', '<p class="asof"><span id="today"></span>Numbers from '),
-              ('</a>, <span id="asof">26 December 2026</span>', '</a>, last read on <span id="asof">28 December 2026</span>'),
-              ('>1,637</td>', '>1,641</td>'),
-              ('>1,631</td>', '>1,635</td>'),
-              ("fetch('scholar.json'", "document.getElementById('today').textContent='Today: '+new Date()." + day + "+'. ';\nfetch('scholar.json'"),
-          ]:
-              assert t.count(a) == 1, a
-              t = t.replace(a, b)
+          def sub(pattern, new):
+              global t
+              t, n = re.subn(pattern, lambda m: new(m) if callable(new) else new, t, flags=re.S)
+              assert n == 1, (pattern, n)
+          sub(r'<th id="since">[^<]*</th>', lambda m: m[0] + '<th class="live" hidden>OpenAlex, live</th>')
+          for i, k in enumerate(["citations", "h_index", "i10_index"]):
+              sub(r'<td id="' + k + r'-1">[^<]*</td>', lambda m: m[0] + f'<td class="live" id="live-{i}" hidden></td>')
+          sub(r'<p class="asof">.*?</p>', '<p class="asof"><span id="now"></span>Google Scholar numbers are from <a href="https://scholar.google.com/citations?user=PkpuXx8AAAAJ&hl=en">my profile</a>.</p>')
+          sub(r'<script>\s*// Shows the newest.*?</script>', r'''<script>
+          // Google Scholar columns: scholar.json, which a GitHub task updates.
+          fetch('scholar.json',{cache:'no-cache'}).then(r=>r.json()).then(s=>{
+            for(const k of ['citations','h_index','i10_index'])s[k].forEach((n,i)=>document.getElementById(k+'-'+i).textContent=n.toLocaleString('en'));
+            document.getElementById('since').textContent='Since '+s.since;
+          }).catch(()=>{});
+          // Live column: read from OpenAlex on every page load. For a new paper, add its DOI to this list.
+          const dois=[
+            '10.1016/j.imu.2022.100916','10.1016/j.health.2023.100270','10.1016/j.imu.2024.101483','10.1016/j.health.2024.100350',
+            '10.3390/a15080287','10.3390/systems11040208','10.1016/j.micpro.2023.104930','10.1016/j.icte.2025.12.012',
+            '10.11591/ijece.v12i1.pp826-833','10.1016/j.sasc.2024.200121','10.1016/j.imu.2022.101077','10.11591/ijai.v10.i3.pp614-622',
+            '10.3390/s23239367','10.1016/j.dib.2023.109761','10.3390/diagnostics13213360','10.1007/978-3-030-68452-5_11',
+            '10.1007/978-3-031-34622-4_1','10.1016/j.dib.2022.108747','10.1109/sti50764.2020.9350326','10.33166/aetic.2024.03.002',
+            '10.1109/iccci50826.2021.9457001','10.1007/978-3-031-09729-4_4','10.1007/978-3-031-50215-6_12','10.1007/978-3-031-17181-9_12',
+            '10.1007/978-3-031-17181-9_6','10.1109/icsct53883.2021.9642535','10.1109/icsct53883.2021.9642569','10.1016/j.icte.2026.09.013',
+            '10.1371/journal.pone.0333418','10.1016/j.dib.2024.110578','10.1109/icoin68469.2026.11480495','10.1109/icrpset64863.2024.10955923',
+            '10.1109/ictc66702.2025.11388016','10.24042/ijecs.v1i2.10393','10.37934/araset.52.1.106121','10.3390/j4030027',
+            '10.3390/s24216895','10.52549/ijeei.v13i1.5069','10.1371/journal.pone.0313835'];
+          fetch('https://api.openalex.org/works?per-page=100&select=id,cited_by_count&filter=doi:'+dois.join('|'),{cache:'no-store'}).then(r=>r.json()).then(d=>{
+            const n=d.results.map(w=>w.cited_by_count).sort((a,b)=>b-a);
+            if(!n.length)return;
+            [n.reduce((a,b)=>a+b),n.filter((c,i)=>c>i).length,n.filter(c=>c>=10).length].forEach((v,i)=>document.getElementById('live-'+i).textContent=v.toLocaleString('en'));
+            document.querySelectorAll('.live').forEach(e=>e.hidden=false);
+            document.getElementById('now').textContent='Live count for '+n.length+' papers, read '+new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+'. ';
+          }).catch(()=>{});
+          </script>''')
           open("index.html", "w", encoding="utf-8").write(t)
       - name: Save and rebuild the site
         env:
@@ -33,6 +58,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Show the current date in the Citations box"
+          git commit -m "Add live citation counts from OpenAlex"
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
