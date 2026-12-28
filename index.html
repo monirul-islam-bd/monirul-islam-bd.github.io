@@ -43,7 +43,7 @@
 <tr><th>h-index</th><td id="h_index-0">22</td><td id="h_index-1">22</td><td class="live" id="live-1" hidden></td></tr>
 <tr><th>i10-index</th><td id="i10_index-0">28</td><td id="i10_index-1">28</td><td class="live" id="live-2" hidden></td></tr>
 </tbody></table>
-<p class="asof"><span id="now"></span>Google Scholar numbers are from <a href="https://scholar.google.com/citations?user=PkpuXx8AAAAJ&hl=en">my profile</a>.</p>
+<p class="asof"><span id="now"></span>Google Scholar numbers are from <a href="https://scholar.google.com/citations?user=PkpuXx8AAAAJ&hl=en">my profile</a><span id="asof"></span>.</p>
 </div></section>
 <section><div class="wrap"><h2>Research</h2>
 <div class="areas"><div><h3>5G/6G networks</h3><p>Deep reinforcement learning for task offloading and random access, and evaluation of 6G performance against the IMT-2030 KPIs.</p></div>
@@ -68,6 +68,7 @@
 fetch('scholar.json',{cache:'no-cache'}).then(r=>r.json()).then(s=>{
   for(const k of ['citations','h_index','i10_index'])s[k].forEach((n,i)=>document.getElementById(k+'-'+i).textContent=n.toLocaleString('en'));
   document.getElementById('since').textContent='Since '+s.since;
+  document.getElementById('asof').textContent=', last updated '+new Date(s.updated+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 }).catch(()=>{});
 // Live column: read from OpenAlex on every page load. For a new paper, add its DOI to this list.
 const dois=[
